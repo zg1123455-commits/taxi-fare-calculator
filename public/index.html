@@ -8,7 +8,13 @@
 <main>
 <section>
 <h1>这趟车要多少钱？</h1>
-<div class="tabs"><button id="map" aria-pressed="true">地图查距离</button><button id="manual" aria-pressed="false">手动输里程</button></div>
+<div class="tabs"><button id="live" aria-pressed="false">实时计价</button><button id="map" aria-pressed="true">地图查距离</button><button id="manual" aria-pressed="false">手动输里程</button></div>
+<div id="ride" hidden>
+<div id="meter" hidden><div>行程时间 <b id="elapsed">00:00:00</b></div><div>累计里程 <b id="liveKm"></b></div><div>估算车费 <b id="livePrice"></b></div></div>
+<button id="action">开始行程</button>
+<small id="gps" role="status"></small><small id="lost"></small>
+<small>用随车设备开启定位，保持页面在前台、屏幕常亮。轨迹仅在本机计算，刷新会丢失行程。按里程计费，等待时只计时。</small>
+</div>
 <form id="route">
 <div class="places">
 <label><em></em><input id="from" maxlength="100" required placeholder="出发地，如南京市南京南站" aria-label="出发地"></label>
@@ -30,7 +36,7 @@
 </section>
 <aside aria-live="polite">
 <article>
-<div class="top">预估车费<span>TAXI</span></div>
+<div class="top"><b id="caption">预估车费</b><span>TAXI</span></div>
 <strong><sup>¥</sup> <output id="total">—</output></strong>
 <svg viewBox="0 0 360 102" aria-hidden="true">
 <path fill="#edb736" d="M0 94V54H26V27H45V18H49V27H61V73H78V44H106V94H250V48H280V12H310V66H328V38H360V94"/>

@@ -26,7 +26,7 @@ async function browserRequest(url,options) {
   }catch{return Response.json({error:'地图连接失败或没有可用路线，请手动输入里程。'},{status:502})}
 }
 const script=browserRequest.toString()+'\n'+read('fare.js').replace('export function','function')+
-read('app.js').replace(/^import .*$/m,'').replaceAll('fetch(','browserRequest(').replace('Nominatim','Photon')
+read('trip.js').replaceAll('export ','')+read('app.js').replace(/^import .*$/gm,'').replaceAll('fetch(','browserRequest(').replace('Nominatim','Photon')
 writeFileSync('../TaxiFare.html',read('index.html')
 .replace('<link rel="stylesheet" href="/style.css">','<style>'+read('style.css')+'</style>')
 .replace('<script type="module" src="/app.js"></script>',()=>'<script type="module">'+script+'</script>'))
