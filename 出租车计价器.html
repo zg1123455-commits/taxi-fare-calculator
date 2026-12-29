@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打车算一算 · 出租车计价器</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:0 32px 32px;background:#f6f6f1;color:#202322;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header,header b,main,.top,footer div,h2,label,.tabs{display:flex;align-items:center;justify-content:space-between}
+header{height:90px;border-bottom:1px solid #dddeda;margin-bottom:44px}header b{font-size:20px;gap:10px}i{width:38px;height:38px;border-radius:11px;background:repeating-conic-gradient(#202322 0 25%,transparent 0 50%) center/14px 14px;border:5px solid #ffcf41;background-color:#ffcf41}
+main{align-items:start;gap:7%}section{flex:1;min-width:0}h1{font-size:32px;margin:0 0 24px}button,input{font:inherit;border:0;color:inherit;background:transparent}button{cursor:pointer;font-weight:600;border-radius:10px}button:hover{filter:brightness(.94)}.tabs{background:#e9eae4;border-radius:13px;padding:4px;margin-bottom:18px}.tabs button{flex:1;padding:10px;color:#696d65}[aria-pressed=true]{background:white;color:#202322!important;box-shadow:0 2px 4px #2221}
+.places,.rules label,#direct label{border:1px solid #dedfd8;background:white;border-radius:12px;padding:0 15px;position:relative}
+.places label{margin-right:40px;height:57px}.places label:first-child{border-bottom:1px solid #eee}em{border:3px solid #209674;border-radius:100%;width:12px;height:12px;flex:none;margin-right:12px}label+label em{border-color:#e57945}
+input{width:100%;min-width:0;padding:10px 0;outline:none}label:focus-within{box-shadow:0 2px #dfaa14}
+#swap{position:absolute;right:14px;top:38px;background:#f4f4ee;font-size:22px;width:38px;height:38px}
+#go{background:#202322;color:white;width:100%;padding:14px;margin:16px 0 0}small{color:#70736b;display:block;font-size:13px}small:not(:empty){margin-top:10px}header small{margin:0!important}a{color:inherit}#status{color:#86521a}
+h2{font-size:18px;margin:28px 0 13px}#reset{font-size:13px;color:#71736d;font-weight:400}.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rules>div,#direct{font-size:14px}.rules label,#direct label{white-space:nowrap;color:#73756e;font-size:13px;margin-top:6px;padding:0 10px}.rules input,#km{font-size:18px;font-weight:600;color:#202322}
+aside{width:40%;background:white;border-radius:22px;overflow:hidden;box-shadow:0 10px 34px #21251a0b}article{background:#ffcf41;padding-top:30px}.top,strong{margin:0 8%}.top{font-weight:600}.top span{background:#202322;color:#ffcf41;padding:2px 9px;letter-spacing:2px;border-radius:5px;font-size:12px}strong{display:block;font-size:clamp(28px,5vw,56px);letter-spacing:-2px;overflow-wrap:anywhere}sup{font-size:26px}svg{display:block;width:100%;margin-top:12px}footer{padding:20px 8% 26px;border-top:2px dashed #ddd4b4}footer div{padding:9px 0;color:#656861}footer b{color:#202322}p{border-top:1px dashed #d9dbd3;padding-top:18px;margin:12px 0 0;font-size:14px}.note{padding-top:24px}
+@media(max-width:760px){body{padding:0 17px 24px;max-width:550px}header{height:66px;margin-bottom:24px}main{display:block}h1{font-size:26px}aside{width:100%;margin-top:24px}.rules{gap:6px}.rules label{padding:0 6px;font-size:11px}strong{font-size:42px}article{padding-top:20px}svg{margin-top:0}}
+</style>
+<header><b><i></i>打车算一算</b><small>离线版 · 手动里程</small></header>
+<main>
+<section>
+<h1>这趟车要多少钱？</h1>
+<div class="tabs"><button id="map" aria-pressed="true">地图查距离</button><button id="manual" aria-pressed="false">手动输里程</button></div>
+<form id="route">
+<div class="places">
+<label><em></em><input id="from" maxlength="100" required placeholder="出发地，如南京市南京南站" aria-label="出发地"></label>
+<label><em></em><input id="to" maxlength="100" required placeholder="目的地，如南京市夫子庙" aria-label="目的地"></label>
+<button id="swap" type="button" aria-label="交换起终点">⇅</button>
+</div>
+<button id="go">查询驾车距离并估价</button>
+<small id="provider"></small>
+</form>
+<div id="direct" hidden>行驶里程<label><input id="km" inputmode="decimal" placeholder="请输入里程" aria-label="行驶里程">公里</label></div>
+<small role="status" id="status"></small>
+<h2>当地计价规则<button id="reset">恢复示例</button></h2>
+<div class="rules">
+<div>起步价<label><input id="base" aria-label="起步价" inputmode="decimal" value="8">元</label></div>
+<div>起步里程<label><input id="included" aria-label="起步里程" inputmode="decimal" value="3">公里</label></div>
+<div>超出后单价<label><input id="rate" aria-label="超出后单价" inputmode="decimal" value="2.4">元/公里</label></div>
+</div>
+<small id="hint"></small>
+</section>
+<aside aria-live="polite">
+<article>
+<div class="top">预估车费<span>TAXI</span></div>
+<strong><sup>¥</sup> <output id="total">—</output></strong>
+<svg viewBox="0 0 360 102" aria-hidden="true">
+<path fill="#edb736" d="M0 94V54H26V27H45V18H49V27H61V73H78V44H106V94H250V48H280V12H310V66H328V38H360V94"/>
+<g fill="#ffdb66"><path id="windows" d="M33 36h6v8h-6zm12 0h6v8h-6zM33 50h6v8h-6zm12 0h6v8h-6zM287 22h6v8h-6zm11 0h6v8h-6zm-11 14h6v8h-6zm11 0h6v8h-6z"/></g>
+<g stroke="#202322" stroke-width="3" stroke-linejoin="round">
+<path d="M0 94H360"/>
+<path fill="white" d="M161 27l3-13h27l3 13"/>
+<path fill="#fff9e7" d="M76 80V58q0-8 11-9l25-3 24-21h75l32 22 32 6q9 1 9 11v16Z"/>
+<path fill="#202322" d="M128 46l13-15h31v15zm52 0V31h29l22 15Z"/>
+<path fill="#ffcc39" d="M76 58h206v11H76z"/>
+<path stroke-dasharray="6 6" stroke-width="6" d="M140 64h79"/>
+<g fill="#202322"><circle cx="112" cy="79" r="15"/><circle cx="248" cy="79" r="15"/></g>
+<g fill="white"><circle cx="112" cy="79" r="8"/><circle cx="248" cy="79" r="8"/></g></g>
+<text x="178" y="23" font-size="8" font-weight="900" text-anchor="middle">TAXI</text>
+</svg>
+</article>
+<footer>
+<div>行驶里程<b id="distance">—</b></div>
+<div>起步费用<b id="start">—</b></div>
+<div>超出里程<b id="extra">—</b></div>
+<div>超出费用<b id="charge">—</b></div>
+<p id="formula">输入起终点或里程后查看明细</p>
+</footer>
+</aside>
+</main>
+<small class="note">按实际里程比例计费，结果保留到分。未包含等候费、夜间附加费和过路费。</small>
+<script>function units(value, digits, max) {
+  const s = String(value).trim()
+  if (!new RegExp('^\\d{1,6}(?:\\.\\d{1,'+digits+'})?$').test(s) || Number(s)>max)
+    throw Error('请检查输入范围和小数位数')
+  return Math.round(Number(s)*10**digits)
+}
+
+// 单价用分，里程用米，最后一次四舍五入到分。
+function fare(km, base, included, rate) {
+  const meters = units(km,3,99999)
+  const start = units(base,2,9999)
+  const extra = Math.max(0,meters-units(included,3,99999))
+  const surcharge = Math.round(extra*units(rate,2,9999)/1000)
+  return {meters,start,extra,surcharge,total:start+surcharge}
+}
+
+const el=id=>document.getElementById(id)
+const fields=['base','included','rate'].map(el)
+const defaults=fields.map(input=>input.value)
+function fill(values){fields.forEach((input,i)=>input.value=values[i])}
+try {
+  const saved=JSON.parse(localStorage.getItem('taxiRules'))
+  if(Array.isArray(saved)&&saved.length===3){fare(0,...saved);fill(saved)}
+} catch {}
+let manual=false, mapped=null, revision=0
+const money=cents=>'¥ '+(cents/100).toFixed(2)
+function render(){
+  const rules=fields.map(input=>input.value)
+  const km=manual?el('km').value:mapped
+  for(const id of ['total','distance','extra','charge','start']) el(id).textContent='—'
+  el('formula').textContent='输入起终点或里程后查看明细'
+  try {
+    const {start}=fare(0,...rules)
+    el('start').textContent=money(start)
+    el('hint').textContent=rules[1]+' 公里内 '+rules[0]+' 元，超出部分每公里 '+rules[2]+' 元。'
+    try {localStorage.setItem('taxiRules',JSON.stringify(rules))}catch{}
+  }catch{
+    el('hint').textContent='金额范围 0–9999 元，最多两位小数。里程范围 0–99999 公里，最多三位小数。'
+    return
+  }
+  if(km===null||km==='') return
+  try {
+    const {meters,start,extra,surcharge,total}=fare(km,...rules)
+    el('total').textContent=(total/100).toFixed(2)
+    el('distance').textContent=meters/1000+' 公里'
+    el('extra').textContent=extra/1000+' 公里'
+    el('charge').textContent=money(surcharge)
+    el('formula').textContent=extra?start/100+' + '+extra/1000+' × '+Number(rules[2])+' ≈ '+(total/100).toFixed(2)+' 元':'未超出起步里程，按起步价计费'
+  }catch{el('formula').textContent='请输入 0–99999 公里，最多三位小数'}
+}
+function clearRoute(){
+  revision++
+  mapped=null
+  el('status').textContent=''
+  render()
+}
+function switchMode(value){
+  manual=value
+  el('route').hidden=value
+  el('direct').hidden=!value
+  el('manual').setAttribute('aria-pressed',value)
+  el('map').setAttribute('aria-pressed',!value)
+  clearRoute()
+}
+el('map').onclick=()=>{if(manual)switchMode(false)}
+el('manual').onclick=()=>{if(!manual)switchMode(true)}
+el('reset').onclick=()=>{fill(defaults);render()}
+for(const field of [...fields,el('km')]) field.oninput=render
+const from=el('from'),to=el('to')
+from.oninput=to.oninput=clearRoute
+el('swap').onclick=()=>{
+  const old=from.value
+  from.value=to.value
+  to.value=old
+  clearRoute()
+}
+el('route').onsubmit=async event=>{
+  event.preventDefault()
+  clearRoute()
+  const current=revision
+  const go=el('go')
+  go.disabled=true
+  go.textContent='正在查询路线…'
+  try{
+    const response=await fetch('/distance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:from.value,to:to.value})})
+    const data=await response.json()
+    if(current!==revision)return
+    if(!response.ok) {el('status').textContent=data.error||'请检查地址';return}
+    mapped=data.meters/1000
+    el('status').textContent='请核对匹配地点 · '+data.from+' → '+data.to
+    render()
+  }catch{
+    if(current===revision)el('status').textContent='连接失败，请尝试手动输入里程'
+  }finally{
+    go.disabled=false
+    go.textContent='查询驾车距离并估价'
+  }
+}
+switchMode(true);document.querySelector('.tabs').hidden=true;document.querySelector('.tabs').style.display='none';</script>
+</html>

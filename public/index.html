@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打车算一算 · 出租车计价器</title>
+<link rel="stylesheet" href="/style.css">
+<header><b><i></i>打车算一算</b><small>出租车计价器</small></header>
+<main>
+<section>
+<h1>这趟车要多少钱？</h1>
+<div class="tabs"><button id="map" aria-pressed="true">地图查距离</button><button id="manual" aria-pressed="false">手动输里程</button></div>
+<form id="route">
+<div class="places">
+<label><em></em><input id="from" maxlength="100" required placeholder="出发地，如南京市南京南站" aria-label="出发地"></label>
+<label><em></em><input id="to" maxlength="100" required placeholder="目的地，如南京市夫子庙" aria-label="目的地"></label>
+<button id="swap" type="button" aria-label="交换起终点">⇅</button>
+</div>
+<button id="go">查询驾车距离并估价</button>
+<small id="provider"></small>
+</form>
+<div id="direct" hidden>行驶里程<label><input id="km" inputmode="decimal" placeholder="请输入里程" aria-label="行驶里程">公里</label></div>
+<small role="status" id="status"></small>
+<h2>当地计价规则<button id="reset">恢复示例</button></h2>
+<div class="rules">
+<div>起步价<label><input id="base" aria-label="起步价" inputmode="decimal" value="8">元</label></div>
+<div>起步里程<label><input id="included" aria-label="起步里程" inputmode="decimal" value="3">公里</label></div>
+<div>超出后单价<label><input id="rate" aria-label="超出后单价" inputmode="decimal" value="2.4">元/公里</label></div>
+</div>
+<small id="hint"></small>
+</section>
+<aside aria-live="polite">
+<article>
+<div class="top">预估车费<span>TAXI</span></div>
+<strong><sup>¥</sup> <output id="total">—</output></strong>
+<svg viewBox="0 0 360 102" aria-hidden="true">
+<path fill="#edb736" d="M0 94V54H26V27H45V18H49V27H61V73H78V44H106V94H250V48H280V12H310V66H328V38H360V94"/>
+<g fill="#ffdb66"><path id="windows" d="M33 36h6v8h-6zm12 0h6v8h-6zM33 50h6v8h-6zm12 0h6v8h-6zM287 22h6v8h-6zm11 0h6v8h-6zm-11 14h6v8h-6zm11 0h6v8h-6z"/></g>
+<g stroke="#202322" stroke-width="3" stroke-linejoin="round">
+<path d="M0 94H360"/>
+<path fill="white" d="M161 27l3-13h27l3 13"/>
+<path fill="#fff9e7" d="M76 80V58q0-8 11-9l25-3 24-21h75l32 22 32 6q9 1 9 11v16Z"/>
+<path fill="#202322" d="M128 46l13-15h31v15zm52 0V31h29l22 15Z"/>
+<path fill="#ffcc39" d="M76 58h206v11H76z"/>
+<path stroke-dasharray="6 6" stroke-width="6" d="M140 64h79"/>
+<g fill="#202322"><circle cx="112" cy="79" r="15"/><circle cx="248" cy="79" r="15"/></g>
+<g fill="white"><circle cx="112" cy="79" r="8"/><circle cx="248" cy="79" r="8"/></g></g>
+<text x="178" y="23" font-size="8" font-weight="900" text-anchor="middle">TAXI</text>
+</svg>
+</article>
+<footer>
+<div>行驶里程<b id="distance">—</b></div>
+<div>起步费用<b id="start">—</b></div>
+<div>超出里程<b id="extra">—</b></div>
+<div>超出费用<b id="charge">—</b></div>
+<p id="formula">输入起终点或里程后查看明细</p>
+</footer>
+</aside>
+</main>
+<small class="note">按实际里程比例计费，结果保留到分。未包含等候费、夜间附加费和过路费。</small>
+<script type="module" src="/app.js"></script>
+</html>
